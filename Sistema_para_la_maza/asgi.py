@@ -1,5 +1,5 @@
 """
-ASGI config for Eventos_Municipio project.
+ASGI config for Sistema_para_la_maza project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 
@@ -11,6 +11,6 @@ import os
 
 from django.core.asgi import get_asgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Eventos_Municipio.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Sistema_para_la_maza.settings')
 
 application = get_asgi_application()
