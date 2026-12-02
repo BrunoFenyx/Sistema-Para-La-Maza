@@ -1,0 +1,5 @@
+# Requerimientos del proyecto Kanban - Python 3.13
+Django==5.2
+asgiref==3.8.1
+sqlparse==0.5.3
+tzdata==2025.2
