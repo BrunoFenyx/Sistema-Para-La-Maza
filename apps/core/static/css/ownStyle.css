@@ -1,0 +1,149 @@
+:root{
+    --sidebarLetters: #FFFFFFFF;
+    --Background: #00a2ffff;
+}
+
+.main {
+    position: relative;
+    display: flex !important;
+    flex-direction: column !important;
+    left: 0;
+    min-height: 100vh;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    transition: all 0.40s ease-in-out;
+    background-color: rgb(255, 255, 255);
+    padding: 0%;
+    margin: 0;
+}
+
+.own-nav-style{
+    position: relative;
+    background-color: var(--Background) !important;
+    color: var(--sidebarLetters) !important;
+    margin: 0;
+}
+.own-nav-style a, .own-nav-style button{
+    color: var(--sidebarLetters) !important;
+}
+
+.own-light:hover{
+    color: black !important;
+}
+
+.own-nav-style .dropdown-menu .dropdown-item {
+    color: #212529 !important;
+}
+
+.own-nav-style .dropdown-menu .dropdown-item:hover,
+.own-nav-style .dropdown-menu .dropdown-item:focus {
+    color: #0d6efd !important;
+    background-color: #f8f9fa;
+}
+
+.own-nav-style .dropdown-menu .dropdown-item.text-danger {
+    color: var(--bs-danger) !important;
+}
+
+.whites-nowrap {
+    white-space: nowrap;
+}
+
+.display-none{
+    display: none !important;
+}
+
+.selected {
+    border: 2px solid #FFFFFF46;
+}
+
+
+.table-link:hover{
+    color: var(--Background) !important;
+    transition: all .2s;
+}
+
+.big-font{
+    font-size: 3rem;
+}
+
+.btn-outline-own{
+    border-color: var(--Background);
+    color: var(--Background);
+}
+
+.btn-outline-own:hover{
+    background-color: var(--Background) !important;
+    color: white;
+}
+
+.scroll-50{
+    max-height: 50vh; 
+    overflow-y: auto;
+}
+
+.size-A4{
+    width: 210mm !important;
+    height: 297mm  !important;
+
+    min-width: 210mm  !important;
+    min-height: 297mm  !important;
+    
+    max-width: 210mm  !important;
+    max-height: 297mm  !important;
+
+}
+
+
+
+
+
+
+.content-wrapper {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease;
+}
+
+.content-wrapper.show {
+    max-height: 800px; /* Ajusta este valor a la altura necesaria */
+}
+
+.lni-chevron-down {
+    transition: transform 0.3s ease;
+}
+
+.rotate {
+    transform: rotate(180deg);
+    transition: transform 0.3s ease; /* Transición suave */
+}
+
+
+
+
+
+
+.user-photo-wrapper{
+        width: 30%;
+        max-width: 120px;
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+        border: 2px gray solid;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px auto;
+}
+
+.gray-user{
+    color: gray;
+    font-size: 6.5em;
+    overflow: hidden;
+}
+
+
+
+.pad-50{
+    padding: 5px !important;
+}

@@ -1,0 +1,390 @@
+{% extends "templateMain.html" %}
+{% load static %}
+
+{% block title %}Tablero Kanban{% endblock %}
+
+{% block slidebar %}
+<a href=""><h3>Kanban</h3></a>
+{% endblock %}
+
+{% block navBarTitle %}Tablero Kanban{% endblock %}
+
+{% block nav %}
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalCrearTarea">
+  <i class="lni lni-plus" style="margin-right: 4px;"></i>Crear tarea
+</button>
+{% endblock %}
+
+{% block body %}
+<div class="d-none">{% csrf_token %}</div>
+<div class="container-fluid p-4">
+  <div class="d-none d-lg-flex justify-content-end mb-3">
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalCrearTarea">
+      <i class="lni lni-plus" style="margin-right: 4px;"></i>Crear tarea
+    </button>
+  </div>
+
+  <div class="row row-cols-1 row-cols-md-3 g-3 mb-3">
+    {% for columna in columnas|slice:":3" %}
+      <div class="col">
+        <div class="card border-{{ columna.border }} h-100 shadow-sm">
+          <div class="card-header {{ columna.header }} fw-bold">
+            {{ columna.label }} <span class="badge {{ columna.badge }} ms-1 float-end">{{ columna.tareas|length }}</span>
+          </div>
+          <div class="card-body p-2 kanban-cards-zone" id="{{ columna.key }}" data-estado="{{ columna.key }}">
+            {% for tarea in columna.tareas %}
+              {% include "includes/kanban_card_item.html" %}
+            {% empty %}
+              <div class="text-center text-muted py-4 empty-msg">Sin tareas aquí</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+    {% for columna in columnas|slice:"3:" %}
+      <div class="col">
+        <div class="card border-{{ columna.border }} h-100 shadow-sm">
+          <div class="card-header {{ columna.header }} fw-bold">
+            {{ columna.label }} <span class="badge {{ columna.badge }} ms-1 float-end">{{ columna.tareas|length }}</span>
+          </div>
+          <div class="card-body p-2 kanban-cards-zone" id="{{ columna.key }}" data-estado="{{ columna.key }}">
+            {% for tarea in columna.tareas %}
+              {% include "includes/kanban_card_item.html" %}
+            {% empty %}
+              <div class="text-center text-muted py-4 empty-msg">Sin tareas aquí</div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+{# ── Modal para crear una tarea ── #}
+<div class="modal fade" id="modalCrearTarea" tabindex="-1" aria-labelledby="modalCrearTareaLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="POST" action="{% url 'kanban_create_task' %}">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalCrearTareaLabel">Crear tarea</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          {{ form.non_field_errors }}
+          <div class="mb-3">
+            <label for="{{ form.name.id_for_label }}" class="form-label">Nombre de la tarea</label>
+            {{ form.name }}
+            {% for error in form.name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label for="{{ form.description.id_for_label }}" class="form-label">Descripción</label>
+            {{ form.description }}
+            {% for error in form.description.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            <label for="{{ form.drive_link.id_for_label }}" class="form-label">Enlace al archivo de Drive</label>
+            {{ form.drive_link }}
+            {% for error in form.drive_link.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Crear tarea</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{# ── Modal de feedback de la tarea ── #}
+<div class="modal fade" id="modalFeedback" tabindex="-1" aria-labelledby="modalFeedbackLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalFeedbackLabel">Feedback: <span id="modal-feedback-tarea"></span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3 p-3 bg-body-tertiary border rounded">
+          <div class="mb-2">
+            <span class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Descripción</span>
+            <div id="feedback-descripcion" class="text-dark">—</div>
+          </div>
+          <div>
+            <span class="text-uppercase text-muted fw-bold" style="font-size: 0.7rem;">Archivo</span>
+            <div id="feedback-enlace" class="text-dark">—</div>
+          </div>
+        </div>
+        <div id="feedback-comments" class="mb-3" style="max-height: 320px; overflow-y: auto;"></div>
+        <form id="feedback-form">
+          <label for="feedback-text" class="form-label">Nuevo comentario</label>
+          <textarea id="feedback-text" class="form-control" rows="3" placeholder="Escribe un comentario..."></textarea>
+          <div class="invalid-feedback">Escribe un comentario antes de enviar.</div>
+          <div class="text-end mt-2">
+            <button type="submit" class="btn btn-primary">Enviar comentario</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ── Toast flotante ── #}
+<div class="p-3" style="position: fixed; bottom: 0; right: 0; z-index: 1080;">
+  <div id="kanban-toast" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex align-items-center">
+      <div class="toast-body" id="kanban-toast-msg"></div>
+      <button type="button" class="btn-close btn-close-white ms-2 me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .kanban-cards-zone {
+    min-height: 480px;
+    background-color: #fcfcfc;
+    transition: background 0.2s;
+    border-radius: 0 0 var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius);
+  }
+  .sortable-drag-over { background-color: #f1f3f5 !important; border: 2px dashed #ccc; }
+  .kanban-item-card { cursor: grab; position: relative; transition: transform 0.1s; }
+  .kanban-item-card:active { cursor: grabbing; }
+  .sortable-ghost { opacity: 0.4; transform: scale(0.98); }
+  .saving-spinner { display: none; position: absolute; top: 8px; right: 8px; }
+
+  #modalCrearTarea .modal-header,
+  #modalFeedback .modal-header {
+    position: relative;
+    padding-right: 3rem;
+  }
+  #modalCrearTarea .modal-header .btn-close,
+  #modalFeedback .modal-header .btn-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    margin: 0;
+    z-index: 2;
+  }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script>
+$(function () {
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      document.cookie.split(';').forEach(function (cookie) {
+        const c = cookie.trim();
+        if (c.startsWith(name + '=')) {
+          cookieValue = decodeURIComponent(c.substring(name.length + 1));
+        }
+      });
+    }
+    return cookieValue;
+  }
+
+  const CSRF_TOKEN = getCookie('csrftoken');
+  const KANBAN_UPDATE_URL = "{% url 'kanban_update_status' %}";
+  const KANBAN_FEEDBACK_LIST_URL = "{% url 'kanban_feedback_list' 0 %}";
+  const KANBAN_FEEDBACK_CREATE_URL = "{% url 'kanban_feedback_create' %}";
+  const ABRIR_MODAL_TAREA = {% if abrir_modal_tarea %}true{% else %}false{% endif %};
+
+  if (ABRIR_MODAL_TAREA) {
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalCrearTarea')).show();
+  }
+
+  function mostrarToast(mensaje, tipo) {
+    const $toast = $('#kanban-toast');
+    $toast.removeClass('bg-success bg-danger text-white');
+    if (tipo === 'ok') $toast.addClass('bg-success text-white');
+    else $toast.addClass('bg-danger text-white');
+    $('#kanban-toast-msg').text(mensaje);
+    bootstrap.Toast.getOrCreateInstance($toast[0]).show();
+  }
+
+  function actualizarMensajeVacio(zona) {
+    const $zona = $(zona);
+    if ($zona.find('.kanban-item-card').length > 0) {
+      $zona.find('.empty-msg').remove();
+    } else if ($zona.find('.empty-msg').length === 0) {
+      $zona.append('<div class="text-center text-muted py-4 empty-msg">Sin tareas aquí</div>');
+    }
+  }
+
+  function actualizarContadores() {
+    $('.kanban-cards-zone').each(function () {
+      const total = $(this).find('.kanban-item-card').length;
+      $(this).closest('.card').find('.card-header .badge').text(total);
+    });
+  }
+
+  function etiquetaEstado(estado) {
+    return {
+      'recepcion_articulos': 'Recepción de artículos',
+      'evaluacion_editorial': 'Evaluación de editorial',
+      'pendiente_correcciones': 'Pendiente de correcciones',
+      'aprobados': 'Aprobados',
+      'listos_publicar': 'Listos para publicar',
+      'publicados': 'Publicados'
+    }[estado] || estado;
+  }
+
+  function guardarCambio($card, tareaId, nuevoEstado) {
+    $card.find('.saving-spinner').show();
+
+    $.ajax({
+      url: KANBAN_UPDATE_URL,
+      method: 'POST',
+      contentType: 'application/json',
+      headers: { 'X-CSRFToken': CSRF_TOKEN },
+      data: JSON.stringify({ tarea_id: tareaId, nuevo_estado: nuevoEstado }),
+      success: function () {
+        $card.find('.saving-spinner').hide();
+        mostrarToast('Cambiado a: ' + etiquetaEstado(nuevoEstado), 'ok');
+      },
+      error: function (xhr) {
+        $card.find('.saving-spinner').hide();
+        let msg = 'No se pudo guardar el cambio';
+        try { msg = JSON.parse(xhr.responseText).error || msg; } catch (e) {}
+        mostrarToast('✗ ' + msg, 'error');
+        setTimeout(function () { window.location.reload(); }, 1500);
+      }
+    });
+  }
+
+  document.querySelectorAll('.kanban-cards-zone').forEach(function (zona) {
+    Sortable.create(zona, {
+      group: 'kanban-board-items',
+      draggable: '.kanban-item-card',
+      filter: '.btn-feedback',
+      preventOnFilter: false,
+      animation: 150,
+      ghostClass: 'sortable-ghost',
+
+      onAdd: function (evt) {
+        const $card = $(evt.item);
+        const nuevoEstado = $(evt.to).data('estado');
+
+        actualizarMensajeVacio(evt.from);
+        actualizarMensajeVacio(evt.to);
+        actualizarContadores();
+
+        guardarCambio($card, $card.data('id'), nuevoEstado);
+      },
+      onOver: function (evt) { $(evt.to).addClass('sortable-drag-over'); },
+      onLeave: function (evt) { $(evt.from).removeClass('sortable-drag-over'); },
+      onEnd: function () {
+        $('.kanban-cards-zone').removeClass('sortable-drag-over');
+      }
+    });
+  });
+
+  let feedbackTareaId = null;
+
+  function escaparHtml(texto) {
+    return $('<div>').text(texto == null ? '' : texto).html();
+  }
+
+  function renderComentarios(comentarios, $contenedor) {
+    if (!comentarios || comentarios.length === 0) {
+      $contenedor.html('<div class="text-muted text-center py-3">Todavía no hay comentarios.</div>');
+      return;
+    }
+
+    const html = comentarios.map(function (c) {
+      return '<div class="border-bottom pb-2 mb-2">' +
+               '<div class="d-flex justify-content-between small text-muted">' +
+                 '<span class="fw-bold text-dark">' + escaparHtml(c.usuario) + '</span>' +
+                 '<span>' + escaparHtml(c.fecha) + '</span>' +
+               '</div>' +
+               '<div>' + escaparHtml(c.comentario).replace(/\n/g, '<br>') + '</div>' +
+             '</div>';
+    }).join('');
+
+    $contenedor.html(html);
+    $contenedor.scrollTop($contenedor[0].scrollHeight);
+  }
+
+  function cargarComentarios(tareaId, $contenedor) {
+    $contenedor.html('<div class="text-center text-muted py-3">Cargando comentarios...</div>');
+
+    const url = KANBAN_FEEDBACK_LIST_URL.replace('/0/', '/' + tareaId + '/');
+
+    $.getJSON(url)
+      .done(function (resp) {
+        $('#feedback-descripcion').text(resp.descripcion || 'Sin descripción');
+
+        const $enlace = $('#feedback-enlace').empty();
+        if (resp.drive_link) {
+          $enlace.append(
+            $('<a>')
+              .attr({ href: resp.drive_link, target: '_blank', rel: 'noopener' })
+              .text('Abrir archivo en Drive')
+          );
+        } else {
+          $enlace.text('Sin enlace');
+        }
+
+        renderComentarios(resp.comentarios, $contenedor);
+      })
+      .fail(function () {
+        $contenedor.html('<div class="text-danger small text-center py-3">No se pudieron cargar los comentarios.</div>');
+      });
+  }
+
+  $(document).on('click', '.btn-feedback', function () {
+    const $btn = $(this);
+    feedbackTareaId = $btn.data('id');
+
+    $('#modal-feedback-tarea').text($btn.data('titulo'));
+    $('#feedback-text').val('').removeClass('is-invalid');
+    $('#feedback-descripcion').text('—');
+    $('#feedback-enlace').text('—');
+
+    const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalFeedback'));
+    modal.show();
+
+    cargarComentarios(feedbackTareaId, $('#feedback-comments'));
+  });
+
+  $('#feedback-form').on('submit', function (e) {
+    e.preventDefault();
+
+    const comentario = $('#feedback-text').val().trim();
+    if (!comentario || !feedbackTareaId) {
+      $('#feedback-text').addClass('is-invalid');
+      return;
+    }
+
+    const $btnEnviar = $(this).find('button[type="submit"]').prop('disabled', true);
+    $('#feedback-text').removeClass('is-invalid');
+
+    $.ajax({
+      url: KANBAN_FEEDBACK_CREATE_URL,
+      method: 'POST',
+      contentType: 'application/json',
+      headers: { 'X-CSRFToken': CSRF_TOKEN },
+      data: JSON.stringify({ tarea_id: feedbackTareaId, comentario: comentario }),
+      success: function () {
+        $('#feedback-text').val('');
+        cargarComentarios(feedbackTareaId, $('#feedback-comments'));
+      },
+      error: function (xhr) {
+        let msg = 'No se pudo enviar el comentario';
+        try { msg = JSON.parse(xhr.responseText).error || msg; } catch (e) {}
+        mostrarToast('✗ ' + msg, 'error');
+      },
+      complete: function () {
+        $btnEnviar.prop('disabled', false);
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap/bootstrap.rtl.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/initStyle.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/slidebarStyle.css' %}?v=4">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/ownStyle.css' %}?v=2">
+    <link href="https://cdn.lineicons.com/4.0/lineicons.css" rel="stylesheet" />
+    <title>{% block title %}Kanban{% endblock %}</title>
+</head>
+<body>
+    <div class="wrapper">
+        <aside id="sidebar" class="expand">
+            <div class="d-flex">
+                <div class="sidebar-logo">
+                    {% block slidebar %}{% endblock %}
+                </div>
+            </div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-item">
+                    <a href="{% url 'userPanel' %}" class="sidebar-link">
+                        <i class="lni lni-user"></i>
+                        <span>Perfil</span>
+                    </a>
+                </li>
+                <li class="sidebar-item">
+                    <a href="{% url 'kanban_board' %}" class="sidebar-link">
+                        <i class="lni lni-clipboard"></i>
+                        <span>Tablero Kanban</span>
+                    </a>
+                </li>
+                {% if request.user.is_superuser %}
+                <li class="sidebar-item">
+                    <a href="{% url 'users_panel' %}" class="sidebar-link">
+                        <i class="lni lni-users"></i>
+                        <span>Usuarios</span>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+            <div class="sidebar-footer">
+                <a href="{% url 'logout' %}" class="sidebar-link">
+                    <i class="lni lni-exit"></i>
+                    <span>Cerrar sesión</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="main">
+            <nav class="navbar navbar-expand-lg bg-body-tertiary own-nav-style">
+                <div class="container-fluid">
+                    <span class="navbar-brand text-white">{% block navBarTitle %}{% endblock %}</span>
+
+                    <div class="d-flex align-items-center gap-2 ms-auto">
+                        <div class="d-flex align-items-center gap-2">
+                            {% block nav %}{% endblock %}
+                        </div>
+
+                        <button class="navbar-toggler d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#menuMovil" aria-controls="menuMovil" aria-expanded="false" aria-label="Abrir menú">
+                            <i class="lni lni-menu"></i>
+                        </button>
+                    </div>
+
+                    <div class="collapse d-lg-none" id="menuMovil">
+                        <ul class="navbar-nav mt-2">
+                            <li class="nav-item d-lg-none">
+                                <a class="nav-link text-white" href="{% url 'userPanel' %}">
+                                    <i class="lni lni-user" style="margin-right: 8px;"></i>Perfil
+                                </a>
+                            </li>
+                            <li class="nav-item d-lg-none">
+                                <a class="nav-link text-white" href="{% url 'kanban_board' %}">
+                                    <i class="lni lni-clipboard" style="margin-right: 8px;"></i>Tablero Kanban
+                                </a>
+                            </li>
+                            {% if request.user.is_superuser %}
+                            <li class="nav-item d-lg-none">
+                                <a class="nav-link text-white" href="{% url 'users_panel' %}">
+                                    <i class="lni lni-users" style="margin-right: 8px;"></i>Usuarios
+                                </a>
+                            </li>
+                            {% endif %}
+                            <li class="d-lg-none"><hr class="dropdown-divider"></li>
+                            <li class="nav-item d-lg-none">
+                                <a class="nav-link text-white" href="{% url 'logout' %}">
+                                    <i class="lni lni-exit" style="margin-right: 8px;"></i>Cerrar sesión
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+
+            {% if messages %}
+                <div class="container-fluid pt-3">
+                    {% for message in messages %}
+                        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show mb-2" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block body %}{% endblock %}
+        </div>
+    </div>
+
+    <script src="{% static 'js/bootstrap/jquery-3.7.1.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap/popper.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/slidebar.js' %}"></script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

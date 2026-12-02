@@ -1,0 +1,86 @@
+{% extends "templateMain.html" %}
+
+{% block title %}{% if modo == 'crear' %}Crear usuario{% else %}Editar usuario{% endif %}{% endblock %}
+
+{% block slidebar %}
+<a href=""><h3>Usuarios</h3></a>
+{% endblock %}
+
+{% block navBarTitle %}{% if modo == 'crear' %}Crear usuario{% else %}Editar usuario{% endif %}{% endblock %}
+
+{% block body %}
+<div class="container mt-4 mb-5" style="max-width: 760px;">
+  <div class="card shadow-sm">
+    <div class="card-header">
+      <h5 class="mb-0">{% if modo == 'crear' %}Crear usuario{% else %}Editar usuario{% endif %}</h5>
+    </div>
+    <div class="card-body">
+      <form method="POST" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.username.id_for_label }}" class="form-label">Usuario</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.email.id_for_label }}" class="form-label">Mail</label>
+            {{ form.email }}
+            {% for error in form.email.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.first_name.id_for_label }}" class="form-label">Nombre</label>
+            {{ form.first_name }}
+            {% for error in form.first_name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.last_name.id_for_label }}" class="form-label">Apellido</label>
+            {{ form.last_name }}
+            {% for error in form.last_name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.birth_date.id_for_label }}" class="form-label">Fecha de nacimiento</label>
+            {{ form.birth_date }}
+            {% for error in form.birth_date.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.document.id_for_label }}" class="form-label">DNI</label>
+            {{ form.document }}
+            {% for error in form.document.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.area.id_for_label }}" class="form-label">Área</label>
+            {{ form.area }}
+            {% for error in form.area.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6 mb-3">
+            <label for="{{ form.password.id_for_label }}" class="form-label">Contraseña</label>
+            {{ form.password }}
+            <div class="form-text">{{ form.password.help_text }}</div>
+            {% for error in form.password.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+          </div>
+        </div>
+
+        <div class="form-check mb-2">
+          {{ form.is_active }}
+          <label class="form-check-label" for="{{ form.is_active.id_for_label }}">Usuario activo</label>
+        </div>
+        <div class="form-check mb-3">
+          {{ form.is_superuser }}
+          <label class="form-check-label" for="{{ form.is_superuser.id_for_label }}">Superusuario</label>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <a href="{% url 'users_panel' %}" class="btn btn-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+p{
+    font-size: 1.2rem !important;
+}
+
+.card-decoration-1{
+    overflow: hidden !important;
+    transition: all 1s !important;
+}
+.card-decoration-1::after {
+    content: "";
+    display: block;
+    width: 5rem; /* Tamaño del cuarto del cuadrado */
+    height: 5rem; /* Tamaño del cuarto del cuadrado */
+    background-color: rgb(53, 180, 223);
+    position: absolute;
+    bottom: 0; /* Alinear con la parte inferior del elemento .card */
+    right: 0; /* Alinear con la parte derecha del elemento .card */
+    transform: translate(50%, 50%) rotate(45deg); /* Centrar el cuarto del cuadrado y rotarlo 45 grados */
+    /* Mostrar solo un cuarto del cuadrado */
+}
+
+.card-decoration-1:hover::after {
+    animation: moveCard 2s both;
+
+}
+.card-decoration-1:hover{
+
+    transition: all 1s;
+}
+
+@keyframes moveCard {
+    30% {
+        bottom: 100%;
+        right: 0%
+    }
+
+    100% {
+        bottom: 100%;
+        right: 100%;
+    }
+}

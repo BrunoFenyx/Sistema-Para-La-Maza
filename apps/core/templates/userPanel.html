@@ -1,0 +1,133 @@
+{% extends "templateMain.html" %}
+
+{% block title %}Perfil{% endblock %}
+
+{% block slidebar %}
+<a href=""><h3>Perfil</h3></a>
+{% endblock %}
+
+{% block navBarTitle %}Perfil de usuario{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5 mb-3">
+      <div class="card h-100">
+        <div class="card-header"><h3 class="h5 mb-0">Datos personales</h3></div>
+        <div class="card-body">
+          <div class="row mb-2">
+            <div class="col-5 fw-bold">Usuario:</div>
+            <div class="col-7">{{ perfil.username }}</div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-5 fw-bold">Nombre:</div>
+            <div class="col-7">{{ perfil.first_name|default:"—" }}</div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-5 fw-bold">Apellido:</div>
+            <div class="col-7">{{ perfil.last_name|default:"—" }}</div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-5 fw-bold">Edad:</div>
+            <div class="col-7">{% if edad %}{{ edad }} años{% else %}—{% endif %}</div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-5 fw-bold">DNI:</div>
+            <div class="col-7">{{ perfil.document|default:"—" }}</div>
+          </div>
+          <div class="row mb-2">
+            <div class="col-5 fw-bold">Mail:</div>
+            <div class="col-7">{{ perfil.email|default:"—" }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-5 mb-3">
+      <div class="card h-100">
+        <div class="card-header"><h3 class="h5 mb-0">Datos profesionales</h3></div>
+        <div class="card-body">
+          <div class="row mb-2">
+            <div class="col-5 fw-bold">Área:</div>
+            <div class="col-7">{{ perfil.area.name|default:"—" }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mt-3">
+    <button type="button" class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#modalCambiarPassword">Cambiar contraseña</button>
+  </div>
+</div>
+
+<div class="modal fade" id="modalCambiarPassword" tabindex="-1" aria-labelledby="modalCambiarPasswordLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="formCambiarPassword" method="POST" action="{% url 'changePassword' %}">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalCambiarPasswordLabel">Cambiar contraseña</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          {% if perfil.has_usable_password %}
+          <div class="mb-3">
+            <label for="current_password" class="form-label">Contraseña actual</label>
+            <input type="password" class="form-control" id="current_password" name="current_password" autocomplete="current-password" required>
+          </div>
+          {% endif %}
+          <div class="mb-3">
+            <label for="new_password" class="form-label">Nueva contraseña</label>
+            <input type="password" class="form-control" id="new_password" name="new_password" autocomplete="new-password" required>
+          </div>
+          <div class="mb-3">
+            <label for="confirm_password" class="form-label">Repetir nueva contraseña</label>
+            <input type="password" class="form-control" id="confirm_password" name="confirm_password" autocomplete="new-password" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar contraseña</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+  #modalCambiarPassword .modal-header {
+    position: relative;
+    padding-right: 3rem;
+  }
+  #modalCambiarPassword .modal-header .btn-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    margin: 0;
+    z-index: 2;
+  }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const form = document.getElementById('formCambiarPassword');
+    const nueva = document.getElementById('new_password');
+    const confirmar = document.getElementById('confirm_password');
+
+    form.addEventListener('submit', function (event) {
+      if (nueva.value !== confirmar.value) {
+        event.preventDefault();
+        confirmar.setCustomValidity('Las contraseñas no coinciden.');
+        confirmar.reportValidity();
+      }
+    });
+
+    confirmar.addEventListener('input', function () {
+      confirmar.setCustomValidity('');
+    });
+  })();
+</script>
+{% endblock %}
