@@ -25,7 +25,9 @@ SECRET_KEY = 'django-insecure-gtoi_ut!fto5j!%&f6*lj94aa**)8r%*(!)@t7&^tknz=v$+4w
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["circuito-de-archivos.onrender.com",
+                "localhost",
+                "127.0.0.1",]
 
 
 # Application definition
