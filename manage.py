@@ -6,7 +6,7 @@ import sys
 
 def main():
     """Run administrative tasks."""
-    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Eventos_Municipio.settings')
+    os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'Sistema_para_la_maza.settings')
     try:
         from django.core.management import execute_from_command_line
     except ImportError as exc:
